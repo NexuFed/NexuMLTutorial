@@ -1,30 +1,31 @@
 # Record episodes, fit a policy, and evaluate in Isaac
 
-This exercise uses the public RGB CartPole task and two environments from the
-NexuML workspace. Isaac records six short scripted force sweeps. The offline
-environment converts the recordings and fits a small image-and-state policy.
+This exercise uses the public RGB CartPole task and one locked Physical AI
+environment. Isaac records six short scripted force sweeps. Offline processes
+use the same interpreter to convert the recordings and fit an image-and-state policy.
 The exported policy runs in Isaac on new seeds. The sweeps test the workflow;
 they are not expert demonstrations of cart balance.
 
 Set `NEXUML_ROOT` and `TUTORIAL_ROOT` to checkouts containing this workflow.
-Run from the NexuML root. `ISAAC_PYTHON` is the interpreter in your prepared
-[Isaac runtime](https://nexufed.github.io/NexuML/how-to/isaac-native-configuration/).
-Use a new absolute directory for each run.
+Run from the NexuML root. Use a new absolute directory for each run. After
+accepting the NVIDIA terms, use the [Kit launch settings](https://nexufed.github.io/NexuML/how-to/isaac-native-configuration/#install-from-the-workspace-lock)
+for collection and native evaluation. Keep those settings out of the parent
+shell so the offline commands run without Kit.
 
 ```bash
 cd "$NEXUML_ROOT"
 export NEXUML_EPISODE_ROOT="$PWD/runs/cartpole-episodes"
 export NEXUML_LOGS_ROOT="$NEXUML_EPISODE_ROOT/logs"
-export UV_PROJECT_ENVIRONMENT="$PWD/.venv-episodes"
-unset VIRTUAL_ENV
-uv sync --locked --python 3.12 --extra library --extra hdf5 --extra lerobot-lance --extra ray
+python3 scripts/sync_physical_ai.py "$PWD/.venv"
+export PYTHON="$PWD/.venv/bin/python"
 ```
 
 ## 1. Collect and convert
 
 ```bash
-"$ISAAC_PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" collect "$NEXUML_EPISODE_ROOT"
-uv run --no-sync python "$TUTORIAL_ROOT/examples/cartpole_episodes.py" convert "$NEXUML_EPISODE_ROOT"
+# Apply the linked Kit launch settings to the collect command.
+"$PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" collect "$NEXUML_EPISODE_ROOT"
+"$PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" convert "$NEXUML_EPISODE_ROOT"
 ```
 
 The recorder saves RGB and state just before each command. The converter reads
@@ -35,7 +36,7 @@ the episode IDs, timestamps and split metadata.
 Inspect two-step action windows without editing either dataset:
 
 ```bash
-uv run --no-sync python - <<'PY'
+"$PYTHON" - <<'PY'
 import os
 from pathlib import Path
 from nexuml_library.data.lerobot import LeRobotDataSource
@@ -61,7 +62,7 @@ CUDA NPP runtime matching the installed wheel. The standard export uses PyAV.
 ## 2. Fit and export
 
 ```bash
-uv run --no-sync nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py"
+"$PYTHON" -m nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py"
 ```
 
 This example uses single-frame RGB and state from the standard LeRobot export to predict a
@@ -73,13 +74,16 @@ On Ray, create the recording on a path visible to the workers and use the same
 absolute `NEXUML_EPISODE_ROOT` when submitting. The worker must be able to write
 to that path. Use this in place of the local training command, with the
 dashboard address set to your Ray Jobs service. The job syncs the workspace
-lock into its own worker environment; Isaac is unnecessary on that worker.
+lock and group into its worker environment. The offline fit does not load Isaac.
+Use a worker that can install this group, including Arena's upstream checkout.
 
 ```bash
-uv run --no-sync nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
+"$PYTHON" -m nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
   --execution-profile configs/execution/ray.yaml \
   -O "execution.runtime_env.env_vars.NEXUML_LOGS_ROOT=$NEXUML_LOGS_ROOT" \
-  -O 'execution.setup_command=["uv","sync","--locked","--python","3.12","--extra","library","--extra","lerobot-lance","--extra","ray"]'
+  -O 'execution.setup_command=["python3","scripts/sync_physical_ai.py",".venv"]' \
+  -O 'execution.py_executable=.venv/bin/python' \
+  -O 'execution.project_files=["pyproject.toml","uv.lock","scripts/sync_physical_ai.py","README.md","LICENSE","src/nexuml","library/pyproject.toml","library/README.md","library/LICENSE","library/src"]'
 ```
 
 The submission prints a job ID; wait for success before evaluating the policy.
@@ -89,7 +93,8 @@ not the dataset.
 ## 3. Evaluate the package in a fresh simulator
 
 ```bash
-"$ISAAC_PYTHON" -m nexuml evaluate "$NEXUML_EPISODE_ROOT/policy" --device cuda:0 \
+# Apply the linked Kit launch settings to the evaluate command.
+"$PYTHON" -m nexuml evaluate "$NEXUML_EPISODE_ROOT/policy" --device cuda:0 \
   -O policy_evaluation.episodes=2
 ```
 
@@ -99,10 +104,10 @@ they do not measure learned balance. This package evaluates against the
 native CartPole task. For Arena, use a task with the matching observation,
 action, and success contract, then follow [Compose a headless Arena task](https://nexufed.github.io/NexuML/how-to/isaac-native-configuration/#compose-a-headless-arena-task).
 
-To watch the policy, run playback separately in the Isaac environment:
+To watch the policy, run playback separately with Kit launch settings:
 
 ```bash
-"$ISAAC_PYTHON" -m nexuml play "$NEXUML_EPISODE_ROOT/policy" \
+"$PYTHON" -m nexuml play "$NEXUML_EPISODE_ROOT/policy" \
   --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
   --device cuda:0 --viewer viser --steps 3600 --real-time
 ```
