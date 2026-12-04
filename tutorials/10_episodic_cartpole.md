@@ -99,4 +99,16 @@ they do not measure learned balance. This package evaluates against the
 native CartPole task. For Arena, use a task with the matching observation,
 action, and success contract, then follow [Compose a headless Arena task](https://nexufed.github.io/NexuML/how-to/isaac-native-configuration/#compose-a-headless-arena-task).
 
+To watch the policy, run playback separately in the Isaac environment:
+
+```bash
+"$ISAAC_PYTHON" -m nexuml play "$NEXUML_EPISODE_ROOT/policy" \
+  --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
+  --device cuda:0 --viewer viser --steps 3600 --real-time
+```
+
+Open the loopback address printed by Viser in a WebGL-capable browser.
+For remote playback, forward that port over your existing private connection
+while the process runs. This read-only viewer is only enabled during playback.
+
 To adapt the example, see [Write a library component](08_write_a_library_component.md).

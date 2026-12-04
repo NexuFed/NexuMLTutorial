@@ -18,6 +18,7 @@ from nexuml.core.types import (
 )
 from nexuml_library.action_adapters.adapters import DirectActionAdapter
 from nexuml_library.data.lerobot import LeRobotDataSource
+from nexuml_library.environments.isaaclab_config import ViserSpec
 from nexuml_library.layers.loss.regression_loss import RegressionLoss
 from nexuml_library.reinforcement.policies import PolicyHead
 from nexuml_library.scenarios.reinforcement.isaaclab_sensors import isaac_rgb_cartpole_ppo
@@ -65,6 +66,7 @@ def scenario():
             "bindings": environment.bindings.model_copy(
                 update={"observations": {state_key: ("policy",), image_key: ("images", "rgb")}}
             ),
+            "viewer": ViserSpec(purposes=("play",)),
         }
     )
     run.pipeline = PipelineSpec(
