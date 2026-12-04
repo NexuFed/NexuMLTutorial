@@ -55,6 +55,8 @@ PY
 
 At the last frame of an episode the next action is padded. Its mask is `True`;
 an action-chunk learner should exclude that value from the loss.
+Reading Lance RGB uses TorchCodec and needs shared FFmpeg libraries and the
+CUDA NPP runtime matching the installed wheel. The standard export uses PyAV.
 
 ## 2. Fit and export
 
@@ -62,7 +64,7 @@ an action-chunk learner should exclude that value from the loss.
 uv run --no-sync nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py"
 ```
 
-This example uses single-frame RGB and state from the Lance export to predict a
+This example uses single-frame RGB and state from the standard LeRobot export to predict a
 bounded scalar command. Look for optimizer steps, a test-set action MSE, and
 the `policy/` output. The inference package is separate from the trainer
 checkpoint.
@@ -70,15 +72,13 @@ checkpoint.
 On Ray, create the recording on a path visible to the workers and use the same
 absolute `NEXUML_EPISODE_ROOT` when submitting. The worker must be able to write
 to that path. Use this in place of the local training command, with the
-dashboard address set to your Ray Jobs service. Keep the worker environment
-path and its Python path paired:
+dashboard address set to your Ray Jobs service. The job syncs the workspace
+lock into its own worker environment; Isaac is unnecessary on that worker.
 
 ```bash
 uv run --no-sync nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
   --execution-profile configs/execution/ray.yaml \
   -O "execution.runtime_env.env_vars.NEXUML_LOGS_ROOT=$NEXUML_LOGS_ROOT" \
-  -O "execution.runtime_env.env_vars.UV_PROJECT_ENVIRONMENT=$NEXUML_EPISODE_ROOT/.venv-{run_id}" \
-  -O "execution.py_executable=$NEXUML_EPISODE_ROOT/.venv-{run_id}/bin/python" \
   -O 'execution.setup_command=["uv","sync","--locked","--python","3.12","--extra","library","--extra","lerobot-lance","--extra","ray"]'
 ```
 

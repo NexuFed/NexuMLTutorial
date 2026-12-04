@@ -50,7 +50,7 @@ def scenario():
         datasets=[
             DatasetSpec(
                 source=LeRobotDataSource(
-                    root=str(root / "lerobot_lance"),
+                    root=str(root / "lerobot"),
                     repo_id="local/recording",
                     split_episodes={"train": (0, 1, 2, 3), "test": (4, 5)},
                     input_keys=(state_key, image_key),
