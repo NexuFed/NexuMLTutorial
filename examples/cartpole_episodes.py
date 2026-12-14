@@ -87,7 +87,7 @@ def convert(root: Path) -> None:
         ),
     )
     module = NexuDataCreator().build(
-        DataSpec(datasets=[DatasetSpec(source=source, split_type="keep")])
+        DataSpec(datasets=[DatasetSpec(source=source, split_type="keep", modality="robot")])
     )
     for backend in ("lerobot", "lerobot_lance"):
         print(export_data_module(module, root / backend, backend=backend))
