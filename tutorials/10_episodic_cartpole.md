@@ -7,10 +7,10 @@ The exported policy runs in Isaac on new seeds. The sweeps test the workflow;
 they are not expert demonstrations of cart balance.
 
 Set `NEXUML_ROOT` and `TUTORIAL_ROOT` to checkouts containing this workflow.
-Run from the NexuML root. Use a new absolute directory for each run. After
-accepting the NVIDIA terms, use the [Kit launch settings](https://nexufed.github.io/NexuML/how-to/isaac-native-configuration/#install-from-the-workspace-lock)
-for collection and native evaluation. Keep those settings out of the parent
-shell so the offline commands run without Kit.
+Run from the NexuML root on a CUDA workstation. Use a new absolute directory
+for each run. Follow the [installation prerequisites](https://nexufed.github.io/NexuML/how-to/isaac-native-configuration/#install-from-the-workspace-lock).
+This example uses Newton MJWarp and the Newton renderer. It needs no Kit
+launch settings.
 
 ```bash
 cd "$NEXUML_ROOT"
@@ -23,7 +23,6 @@ export PYTHON="$PWD/.venv/bin/python"
 ## 1. Collect and convert
 
 ```bash
-# Apply the linked Kit launch settings to the collect command.
 "$PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" collect "$NEXUML_EPISODE_ROOT"
 "$PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" convert "$NEXUML_EPISODE_ROOT"
 ```
@@ -70,6 +69,19 @@ bounded scalar command. Look for optimizer steps, a test-set action MSE, and
 the `policy/` output. The inference package is separate from the trainer
 checkpoint.
 
+To continue locally, set `CHECKPOINT` to the **Resumable trainer checkpoint**
+path printed by training. Move the first export aside before writing the new
+one. The epoch limit is the total, including the two completed epochs.
+
+```bash
+mv "$NEXUML_EPISODE_ROOT/policy" "$NEXUML_EPISODE_ROOT/policy-16"
+"$PYTHON" -m nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
+  --trainer-checkpoint "$CHECKPOINT" -O training.max_epochs=3
+```
+
+With 64 training frames and batches of eight, the optimizer advances from
+step 16 to 24. Use the new `policy/` for the following commands.
+
 On Ray, create the recording on a path visible to the workers and use the same
 absolute `NEXUML_EPISODE_ROOT` when submitting. The worker must be able to write
 to that path. Use this in place of the local training command, with the
@@ -93,7 +105,6 @@ not the dataset.
 ## 3. Evaluate the package in a fresh simulator
 
 ```bash
-# Apply the linked Kit launch settings to the evaluate command.
 "$PYTHON" -m nexuml evaluate "$NEXUML_EPISODE_ROOT/policy" --device cuda:0 \
   -O policy_evaluation.episodes=2
 ```
@@ -104,16 +115,27 @@ they do not measure learned balance. This package evaluates against the
 native CartPole task. For Arena, use a task with the matching observation,
 action, and success contract, then follow [Compose a headless Arena task](https://nexufed.github.io/NexuML/how-to/isaac-native-configuration/#compose-a-headless-arena-task).
 
-To watch the policy, run playback separately with Kit launch settings:
+Append `--watch 18371` to `evaluate` for a read-only loopback view of
+the scored run. These short episodes can finish before you connect.
+For a longer unscored session, run playback separately:
 
 ```bash
 "$PYTHON" -m nexuml play "$NEXUML_EPISODE_ROOT/policy" \
   --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
-  --device cuda:0 --viewer viser --steps 3600 --real-time
+  --device cuda:0 --viewer viser --steps 3600 --seed 11000 --real-time
 ```
 
 Open the loopback address printed by Viser in a WebGL-capable browser.
 For remote playback, forward that port over your existing private connection
-while the process runs. This read-only viewer is only enabled during playback.
+while the process runs. For headless checkpoint playback, use:
+
+```bash
+"$PYTHON" -m nexuml play --trainer-checkpoint "$CHECKPOINT" \
+  --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
+  --device cuda:0 --steps 32 --seed 11000
+```
+
+Use the step-24 checkpoint path to play the resumed model. `--record` needs
+headless single-environment Kit PhysX playback and is unavailable here.
 
 To adapt the example, see [Write a library component](08_write_a_library_component.md).
