@@ -85,16 +85,17 @@ step 16 to 24. Use the new `policy/` for the following commands.
 On Ray, create the recording on a path visible to the workers and use the same
 absolute `NEXUML_EPISODE_ROOT` when submitting. The worker must be able to write
 to that path. Use this in place of the local training command, with the
-dashboard address set to your Ray Jobs service. The job syncs the workspace
-lock and group into its worker environment. The offline fit does not load Isaac.
-Use a worker that can install this group, including Arena's upstream checkout.
+`RAY_JOBS_URL` set to the HTTPS dashboard URL. The job syncs the workspace
+lock into a per-run environment. The offline fit does not load Isaac.
+The worker needs Git and access to Arena and AutoData, including submodules.
 
 ```bash
-"$PYTHON" -m nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
+env -u RAY_ADDRESS -u RAY_API_SERVER_ADDRESS "$PYTHON" -m nexuml train \
+  --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
   --execution-profile configs/execution/ray.yaml \
+  -O "execution.address=${RAY_JOBS_URL:?Set the Ray Jobs dashboard URL}" \
   -O "execution.runtime_env.env_vars.NEXUML_LOGS_ROOT=$NEXUML_LOGS_ROOT" \
-  -O 'execution.setup_command=["python3","scripts/sync_physical_ai.py",".venv"]' \
-  -O 'execution.py_executable=.venv/bin/python' \
+  -O 'execution.setup_command=["sh","-ec","python3 scripts/sync_physical_ai.py \"$UV_PROJECT_ENVIRONMENT\""]' \
   -O 'execution.project_files=["pyproject.toml","uv.lock","scripts/sync_physical_ai.py","README.md","LICENSE","src/nexuml","library/pyproject.toml","library/README.md","library/LICENSE","library/src"]'
 ```
 
