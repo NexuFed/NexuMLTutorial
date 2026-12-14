@@ -57,6 +57,9 @@ At the last frame of an episode the next action is padded. Its mask is `True`;
 an action-chunk learner should exclude that value from the loss.
 Reading Lance RGB uses TorchCodec and needs shared FFmpeg libraries and the
 CUDA NPP runtime matching the installed wheel. The standard export uses PyAV.
+On Linux without system FFmpeg, run the snippet above from the NexuML root
+with `bash scripts/physical_ai_video.sh "$PWD/.venv" -` in place of
+`"$PYTHON" -` to use the locked PyAV wheel's libraries.
 
 ## 2. Fit and export
 
