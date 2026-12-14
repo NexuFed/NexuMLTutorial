@@ -126,7 +126,9 @@ For a longer unscored session, run playback separately:
   --device cuda:0 --viewer viser --steps 3600 --seed 11000 --real-time
 ```
 
-Open the loopback address printed by Viser in a WebGL-capable browser.
+Playback reuses loopback port 18371 after evaluation exits. If it is busy,
+choose a free `ViserSpec` port in `cartpole_imitation.py` before playback.
+Open the address printed by Viser in a WebGL-capable browser.
 For remote playback, forward that port over your existing private connection
 while the process runs. For headless checkpoint playback, use:
 

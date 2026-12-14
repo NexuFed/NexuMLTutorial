@@ -66,7 +66,7 @@ def scenario():
             "bindings": environment.bindings.model_copy(
                 update={"observations": {state_key: ("policy",), image_key: ("images", "rgb")}}
             ),
-            "viewer": ViserSpec(purposes=("play",)),
+            "viewer": ViserSpec(purposes=("play",), port=18371),
         }
     )
     run.pipeline = PipelineSpec(
