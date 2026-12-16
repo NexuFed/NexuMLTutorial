@@ -118,6 +118,7 @@ frames to drive the scene. The returns and horizon counts check execution;
 they do not measure learned balance. This package evaluates against the
 native CartPole task. For Arena, use a task with the matching observation,
 action, and success contract, then follow [Compose a headless Arena task](https://nexufed.github.io/NexuML/how-to/isaac-native-configuration/#compose-a-headless-arena-task).
+For a complete scored example, see [SO-101 joint reach](13_so101_arena_policy.md).
 
 Append `--watch 18371` to `evaluate` for a read-only loopback view of
 the scored run. These short episodes can finish before you connect.
