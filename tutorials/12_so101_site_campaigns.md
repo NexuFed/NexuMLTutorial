@@ -1,0 +1,33 @@
+# Run two SO-101 SITE campaigns
+
+Start with an operator-approved `site_study.py` for simulated SO-101 placement,
+authenticated CPU coordinator, and enrolled workers on a compatible headless
+Isaac runtime. The workers need the installed NexuML scenario and approved
+`nexuml-actor-info` and `nexuml-actor-fit` roles. Give the evaluator permission
+for every task in the held-out suite.
+
+In the study, use `Federation(client_state="site", ...)` with a
+`ContinuationRef(key="placement", expected_version="initial")` for each logical
+client. Use the actual namespace key granted by your operator. Submit the study
+from its workspace:
+
+```bash
+"$NEXUFL_ENV/bin/nexufl" --endpoint "$NEXUFL_ENDPOINT" \
+  --token-file "$NEXUFL_TOKEN_FILE" run --file site_study.py --watch
+```
+
+Wait for the queue to settle and confirm resource release. In the recorded
+rounds, note each client's last accepted `workload.state_version.accepted`.
+Keep the original worker stores, then restart the workers and submit a new
+study with the same keys and those exact `expected_version` values. If a
+client skipped the final round, use its version from its last participating
+round. Choose a new campaign seed for fresh assignments.
+
+The second campaign's first FIT for each client should report the expected
+predecessor. Compare the task-suite reports for the accepted shared actors.
+The numerical checkpoints stay on the workers. A missing checkpoint or
+unknown acceptance prevents continuation; use a different approved key only
+to start fresh.
+
+See the [NexuFL actor study guide](https://docs.nexufed.ai/nexufl/research/model-data/)
+for the model and task handoff.
