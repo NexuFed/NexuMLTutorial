@@ -1,10 +1,11 @@
 # Run two SO-101 SITE campaigns
 
 Start with an authenticated CPU coordinator and enrolled workers on a
-compatible headless Isaac runtime. Workers need the installed NexuML scenario
+compatible headless Isaac runtime. Workers need access to the approved
+NexuLibrary package that supplies `isaac-so101-placement-ppo-20-lane`,
 and approved `nexuml-actor-info` and `nexuml-actor-fit` roles. Enroll the
 `nexuml-actor-evaluate` role with permission for every task in the held-out
-suite.
+suite. No demonstration dataset is required.
 
 Copy `configs/nexuml_so101_site.py` and `configs/nexuml_so101_ppo.py` from the
 NexuFL checkout into your workspace. Follow the
@@ -40,3 +41,7 @@ for deployment.
 The numerical checkpoints stay on the workers. A missing checkpoint or
 unknown acceptance prevents continuation; use a different approved key only
 to start fresh.
+
+This simulator example verifies run and restart behavior. The four recorded
+reports each had zero successes in six attempts; the example does not
+qualify a learned policy for deployment.
