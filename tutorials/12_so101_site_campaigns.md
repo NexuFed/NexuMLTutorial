@@ -1,33 +1,35 @@
 # Run two SO-101 SITE campaigns
 
-Start with an operator-approved `site_study.py` for simulated SO-101 placement,
-authenticated CPU coordinator, and enrolled workers on a compatible headless
-Isaac runtime. The workers need the installed NexuML scenario and approved
-`nexuml-actor-info` and `nexuml-actor-fit` roles. Enroll the
+Start with an authenticated CPU coordinator and enrolled workers on a
+compatible headless Isaac runtime. Workers need the installed NexuML scenario
+and approved `nexuml-actor-info` and `nexuml-actor-fit` roles. Enroll the
 `nexuml-actor-evaluate` role with permission for every task in the held-out
 suite.
 
-In the study, use `Federation(client_state="site", ...)` with a
-`ContinuationRef(key="placement", expected_version="initial")` for each logical
-client. Use the actual namespace key granted by your operator. Submit the study
-from its workspace:
+Copy `configs/nexuml_so101_site.py` and `configs/nexuml_so101_ppo.py` from the
+NexuFL checkout into your workspace. Follow the
+[actor study guide](https://docs.nexufed.ai/nexufl/research/model-data/#continue-an-approved-site-campaign)
+to put the approved model, profile and namespace references in `site-study.json`.
+Use `expected_version: "initial"` for each fresh namespace. Submit from that
+workspace:
 
 ```bash
 "$NEXUFL_ENV/bin/nexufl" --endpoint "$NEXUFL_ENDPOINT" \
-  --token-file "$NEXUFL_TOKEN_FILE" run --file site_study.py --watch
+  --token-file "$NEXUFL_TOKEN_FILE" run --file nexuml_so101_site.py --watch
 ```
 
-Enable `RemoteExecution(record_rounds=True)` in the study. Wait for the queue to
-settle and confirm resource release. In Studio, open **Participants → Read
+The example records each round. Wait for the queue to settle and confirm
+resource release. In Studio, open **Participants → Read
 accepted state versions** and note each client's last accepted version.
 The SDK can read the same receipts with `results.state_versions(run_id, round_number)`.
-Keep the original worker stores, then restart the workers and submit a new
-study with the same keys and those exact `expected_version` values. If a
-client skipped the final round, use its version from its last participating
-round. Choose a new campaign seed for fresh assignments.
+Keep the original worker stores, then restart the workers and update
+`site-study.json` with those exact `expected_version` values and a fresh `seed`.
+If a client skipped the final round, use its version from its last
+participating round. Submit the same study file again.
 
-The second campaign's first FIT for each client should report the expected
-predecessor. Compare the task-suite reports for the accepted shared actors.
+Verify that each client's first accepted round in the second campaign
+lists the predecessor you supplied. Compare the task-suite reports for
+the accepted shared actors.
 If the approved tracking profile records client runs, use **Participants →
 Read client metrics** to inspect assigned and collected transitions for an
 exact client, task and round. A skipped round has no task counts.
@@ -38,6 +40,3 @@ for deployment.
 The numerical checkpoints stay on the workers. A missing checkpoint or
 unknown acceptance prevents continuation; use a different approved key only
 to start fresh.
-
-See the [NexuFL actor study guide](https://docs.nexufed.ai/nexufl/research/model-data/)
-for the model and task handoff.
