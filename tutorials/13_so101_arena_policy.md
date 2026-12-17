@@ -12,7 +12,8 @@ private access, follow the [standalone RGB CartPole example](10_episodic_cartpol
 
 ## What to check
 
-1. Train the continuous-joint PPO recipe to 32,768 cumulative frames.
+1. Run the checked-in `so101/joint_reach/continuous.py` to 32,768
+   cumulative frames.
    Record the checkpoint path and optimizer step count. Resume to 262,144
    frames and export to a fresh `policy` directory. Resume restores
    training state; a policy export contains what inference needs.
@@ -21,16 +22,16 @@ private access, follow the [standalone RGB CartPole example](10_episodic_cartpol
    Watch several complete resets, then stop playback. If the worker is
    remote, forward the port from that pod through your private API access.
 3. Use a separate `nexuml evaluate` invocation on the same package and
-   the Arena development scenario. Check the episode count and measured
+   the checked-in `so101/joint_reach/evaluation.py`. It selects the three
+   Arena development starts. Check the episode count and measured
    successes. Add `--watch 8081` to repeat the same score read-only.
    Playback and scoring use separate processes and starts.
 
-For SAC or TD3, copy `so101/joint_reach/continuous.py` to a new run directory
-and edit its Python defaults: `algorithm="sac"` or `"td3"` and
-`reward_scale=3000`. Apply TD3 `training.algorithm.policy_noise=0.05` as
-shown in the quickstart. Continue to 524,288 cumulative frames for the
-reference budget. Use the same Arena scenario: the reward scale only changes
-training. Previous runs and policy identities are in the
+For SAC or TD3, use the same recipe with the explicit Python choices
+`algorithm="sac"` or `"td3"` and `reward_scale=3000`. The
+[reference settings](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/README.md#successful-training-references)
+give the full training budget and TD3 target noise. Use the same Arena
+scenario. Previous runs and policy identities are in the
 [continuous joint results](https://github.com/NexuFed/NexuLibrary/blob/29310e2c/reports/robotics/so101/curriculum-controls.md#independent-continuous-joint-ppo).
 
 ## Match the score to the export
