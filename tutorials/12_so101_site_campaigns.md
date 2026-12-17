@@ -25,6 +25,10 @@ round. Choose a new campaign seed for fresh assignments.
 
 The second campaign's first FIT for each client should report the expected
 predecessor. Compare the task-suite reports for the accepted shared actors.
+In NexuFL Studio, open the completed run and use **Artifacts → Read recorded
+artifacts → Inspect evaluation lineage** to check each report's candidate,
+training parent, and held-out task set. This view does not select a policy
+for deployment.
 The numerical checkpoints stay on the workers. A missing checkpoint or
 unknown acceptance prevents continuation; use a different approved key only
 to start fresh.
