@@ -68,6 +68,7 @@ with `bash scripts/physical_ai_video.sh "$PWD/.venv" - "$RUN"` in place of
 
 ```bash
 "$PYTHON" -m nexuml train --scenario-file "$RECIPE"
+POLICY="$RUN/policy"
 ```
 
 This example uses single-frame RGB and state from the standard LeRobot export to predict a
@@ -83,6 +84,7 @@ total, including the two completed epochs.
 "$PYTHON" -m nexuml train --scenario-file "$RECIPE" \
   --trainer-checkpoint "$CHECKPOINT" -O training.max_epochs=3 \
   -O "exports=[{\"output\":\"$RUN/resumed-policy\"}]"
+POLICY="$RUN/resumed-policy"
 ```
 
 With 64 training frames and batches of eight, the optimizer advances from
@@ -103,6 +105,7 @@ env -u RAY_ADDRESS -u RAY_API_SERVER_ADDRESS "$PYTHON" -m nexuml train \
   -O "execution.runtime_env.env_vars.NEXUML_LOGS_ROOT=$NEXUML_LOGS_ROOT" \
   -O 'execution.setup_command=["sh","-ec","python3 scripts/sync_physical_ai.py \"$UV_PROJECT_ENVIRONMENT\""]' \
   -O 'execution.project_files=["pyproject.toml","uv.lock","scripts/sync_physical_ai.py","README.md","LICENSE","src/nexuml","library/pyproject.toml","library/README.md","library/LICENSE","library/src"]'
+POLICY="$RUN/policy"
 ```
 
 The submission prints a job ID; wait for success before evaluating the policy.
@@ -112,7 +115,7 @@ not the dataset.
 ## 3. Evaluate the package in a fresh simulator
 
 ```bash
-"$PYTHON" -m nexuml evaluate "$RUN/resumed-policy" --device cuda:0 \
+"$PYTHON" -m nexuml evaluate "$POLICY" --device cuda:0 \
   -O policy_evaluation.episodes=2
 ```
 
@@ -128,7 +131,7 @@ the scored run. These short episodes can finish before you connect.
 For a longer unscored session, run playback separately:
 
 ```bash
-"$PYTHON" -m nexuml play "$RUN/resumed-policy" --scenario-file "$RECIPE" \
+"$PYTHON" -m nexuml play "$POLICY" --scenario-file "$RECIPE" \
   --device cuda:0 --viewer viser --steps 3600 --seed 11000 --real-time
 ```
 
