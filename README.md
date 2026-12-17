@@ -59,6 +59,11 @@ access to the sibling NexuLibrary checkout.
 - [Train SO-101 joint reach with PPO, SAC or TD3, verify Arena reports and watch playback](tutorials/13_so101_arena_policy.md)
 - [Capture G1 controller input in simulation and inspect the exported episodes](tutorials/14_g1_controller_capture.md)
 
+## Federated learning with NexuFL
+
+- [Train CIFAR-10 centrally and run the same scenario in a federation](tutorials/11_cifar_central_and_federated.md)
+- [Run an SO-101 SITE campaign, continue private state, and evaluate an accepted episode policy](tutorials/12_so101_site_campaigns.md)
+
 ## Coming Up
 
 - [ ] Bring your own dataset: CSV metadata and files, label mapping, validation, splits, and registration.
