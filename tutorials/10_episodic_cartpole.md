@@ -14,17 +14,20 @@ launch settings.
 
 ```bash
 cd "$NEXUML_ROOT"
-export NEXUML_EPISODE_ROOT="$PWD/runs/cartpole-episodes"
-export NEXUML_LOGS_ROOT="$NEXUML_EPISODE_ROOT/logs"
+mkdir -p "$PWD/runs"
+RUN=$(mktemp -d "$PWD/runs/cartpole.XXXXXX")
+export NEXUML_LOGS_ROOT="$RUN/logs"
 uv run --no-project --python 3.12 scripts/sync_physical_ai.py "$PWD/.venv"
 export PYTHON="$PWD/.venv/bin/python"
+RECIPE="$RUN/fit.py"
+sed "s|runs/cartpole-episodes|$RUN|" "$TUTORIAL_ROOT/examples/cartpole_imitation.py" > "$RECIPE"
 ```
 
 ## 1. Collect and convert
 
 ```bash
-"$PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" collect "$NEXUML_EPISODE_ROOT"
-"$PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" convert "$NEXUML_EPISODE_ROOT"
+"$PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" collect "$RUN"
+"$PYTHON" "$TUTORIAL_ROOT/examples/cartpole_episodes.py" convert "$RUN"
 ```
 
 The recorder saves RGB and state just before each command. The converter reads
@@ -35,14 +38,14 @@ the episode IDs, timestamps and split metadata.
 Inspect two-step action windows without editing either dataset:
 
 ```bash
-"$PYTHON" - <<'PY'
-import os
+"$PYTHON" - "$RUN" <<'PY'
+import sys
 from pathlib import Path
 from nexuml_library.data.lerobot import LeRobotDataSource
 
 for name in ("lerobot", "lerobot_lance"):
     source = LeRobotDataSource(
-        root=str(Path(os.environ["NEXUML_EPISODE_ROOT"]) / name),
+        root=str(Path(sys.argv[1]) / name),
         repo_id="local/recording",
         split_episodes={"train": (0, 1, 2, 3)},
         delta_timestamps={"action": (0.0, 1 / 60)},
@@ -58,13 +61,13 @@ an action-chunk learner should exclude that value from the loss.
 Reading Lance RGB uses TorchCodec and needs shared FFmpeg libraries and the
 CUDA NPP runtime matching the installed wheel. The standard export uses PyAV.
 On Linux without system FFmpeg, run the snippet above from the NexuML root
-with `bash scripts/physical_ai_video.sh "$PWD/.venv" -` in place of
-`"$PYTHON" -` to use the locked PyAV wheel's libraries.
+with `bash scripts/physical_ai_video.sh "$PWD/.venv" - "$RUN"` in place of
+`"$PYTHON" - "$RUN"` to use the locked PyAV wheel's libraries.
 
 ## 2. Fit and export
 
 ```bash
-"$PYTHON" -m nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py"
+"$PYTHON" -m nexuml train --scenario-file "$RECIPE"
 ```
 
 This example uses single-frame RGB and state from the standard LeRobot export to predict a
@@ -73,20 +76,20 @@ the `policy/` output. The inference package is separate from the trainer
 checkpoint.
 
 To continue locally, set `CHECKPOINT` to the **Resumable trainer checkpoint**
-path printed by training. Move the first export aside before writing the new
-one. The epoch limit is the total, including the two completed epochs.
+path printed by training. Use a new export directory. The epoch limit is the
+total, including the two completed epochs.
 
 ```bash
-mv "$NEXUML_EPISODE_ROOT/policy" "$NEXUML_EPISODE_ROOT/policy-16"
-"$PYTHON" -m nexuml train --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
-  --trainer-checkpoint "$CHECKPOINT" -O training.max_epochs=3
+"$PYTHON" -m nexuml train --scenario-file "$RECIPE" \
+  --trainer-checkpoint "$CHECKPOINT" -O training.max_epochs=3 \
+  -O "exports=[{\"output\":\"$RUN/resumed-policy\"}]"
 ```
 
 With 64 training frames and batches of eight, the optimizer advances from
-step 16 to 24. Use the new `policy/` for the following commands.
+step 16 to 24. Use `resumed-policy/` for the following commands.
 
-On Ray, create the recording on a path visible to the workers and use the same
-absolute `NEXUML_EPISODE_ROOT` when submitting. The worker must be able to write
+On Ray, create the recording on a path visible to the workers and set that
+absolute `run_root` in the recipe you submit. The worker must be able to write
 to that path. Use this in place of the local training command, with the
 `RAY_JOBS_URL` set to the HTTPS dashboard URL. The job syncs the workspace
 lock into a per-run environment. The offline fit does not load Isaac.
@@ -94,7 +97,7 @@ The worker needs Git and access to Arena and AutoData, including submodules.
 
 ```bash
 env -u RAY_ADDRESS -u RAY_API_SERVER_ADDRESS "$PYTHON" -m nexuml train \
-  --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
+  --scenario-file "$RECIPE" \
   --execution-profile configs/execution/ray.yaml \
   -O "execution.address=${RAY_JOBS_URL:?Set the Ray Jobs dashboard URL}" \
   -O "execution.runtime_env.env_vars.NEXUML_LOGS_ROOT=$NEXUML_LOGS_ROOT" \
@@ -109,7 +112,7 @@ not the dataset.
 ## 3. Evaluate the package in a fresh simulator
 
 ```bash
-"$PYTHON" -m nexuml evaluate "$NEXUML_EPISODE_ROOT/policy" --device cuda:0 \
+"$PYTHON" -m nexuml evaluate "$RUN/resumed-policy" --device cuda:0 \
   -O policy_evaluation.episodes=2
 ```
 
@@ -125,20 +128,19 @@ the scored run. These short episodes can finish before you connect.
 For a longer unscored session, run playback separately:
 
 ```bash
-"$PYTHON" -m nexuml play "$NEXUML_EPISODE_ROOT/policy" \
-  --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
+"$PYTHON" -m nexuml play "$RUN/resumed-policy" --scenario-file "$RECIPE" \
   --device cuda:0 --viewer viser --steps 3600 --seed 11000 --real-time
 ```
 
 Playback reuses loopback port 18371 after evaluation exits. If it is busy,
-choose a free `ViserSpec` port in `cartpole_imitation.py` before playback.
+choose a free `ViserSpec` port in the copied recipe before playback.
 Open the address printed by Viser in a WebGL-capable browser.
 For remote playback, forward that port over your existing private connection
 while the process runs. For headless checkpoint playback, use:
 
 ```bash
 "$PYTHON" -m nexuml play --trainer-checkpoint "$CHECKPOINT" \
-  --scenario-file "$TUTORIAL_ROOT/examples/cartpole_imitation.py" \
+  --scenario-file "$RECIPE" \
   --device cuda:0 --steps 32 --seed 11000
 ```
 

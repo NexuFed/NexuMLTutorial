@@ -1,6 +1,5 @@
 """Learn a bounded action from recorded RGB and proprioception."""
 
-import os
 from pathlib import Path
 
 from torch import nn
@@ -25,13 +24,13 @@ from nexuml_library.scenarios.reinforcement.isaaclab_sensors import isaac_rgb_ca
 from nexuml_library.scenarios.reinforcement.isaaclab_state_task import reference_environment
 
 
-def scenario():
+def scenario(*, run_root: str | Path = "runs/cartpole-episodes"):
     """Build a portable training scenario from the configured recording root.
 
     Returns:
         The offline training and independent Isaac evaluation configuration.
     """
-    root = Path(os.environ["NEXUML_EPISODE_ROOT"]).resolve()
+    root = Path(run_root).resolve()
     run = isaac_rgb_cartpole_ppo(processing_owner="external")
     environment = run.interaction.environment
     image = environment.contract.observations["rgb"]
