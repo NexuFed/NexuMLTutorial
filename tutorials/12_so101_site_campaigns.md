@@ -3,8 +3,9 @@
 Start with an operator-approved `site_study.py` for simulated SO-101 placement,
 authenticated CPU coordinator, and enrolled workers on a compatible headless
 Isaac runtime. The workers need the installed NexuML scenario and approved
-`nexuml-actor-info` and `nexuml-actor-fit` roles. Give the evaluator permission
-for every task in the held-out suite.
+`nexuml-actor-info` and `nexuml-actor-fit` roles. Enroll the
+`nexuml-actor-evaluate` role with permission for every task in the held-out
+suite.
 
 In the study, use `Federation(client_state="site", ...)` with a
 `ContinuationRef(key="placement", expected_version="initial")` for each logical
@@ -25,6 +26,9 @@ round. Choose a new campaign seed for fresh assignments.
 
 The second campaign's first FIT for each client should report the expected
 predecessor. Compare the task-suite reports for the accepted shared actors.
+If the approved tracking profile records client runs, use **Participants →
+Read client metrics** to inspect assigned and collected transitions for an
+exact client, task and round. A skipped round has no task counts.
 In NexuFL Studio, open the completed run and use **Artifacts → Read recorded
 artifacts → Inspect evaluation lineage** to check each report's candidate,
 training parent, and held-out task set. This view does not select a policy
