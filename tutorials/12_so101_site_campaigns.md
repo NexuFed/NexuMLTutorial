@@ -9,7 +9,7 @@ suite. No demonstration dataset is required.
 
 Copy `configs/nexuml_so101_site.py` and `configs/nexuml_so101_ppo.py` from the
 NexuFL checkout into your workspace. Follow the
-[actor study guide](https://docs.nexufed.ai/nexufl/research/model-data/#continue-an-approved-site-campaign)
+[actor study guide at the verified NexuFL revision](https://github.com/NexuFed/NexuFL/blob/666f8e4e57d906ccfcbd6531b7613f640114f134/docs/src/content/docs/research/model-data.mdx#L59-L93)
 to put the approved model, profile and namespace references in `site-study.json`.
 Use `expected_version: "initial"` for each fresh namespace. Submit from that
 workspace:
@@ -48,7 +48,7 @@ qualify a learned policy for deployment.
 
 ## Fit a shared subset from private recordings
 
-Use the [connected SO-101 push example](https://docs.nexufed.ai/nexufl/research/studies/#run-the-connected-so-101-push-example)
+Use the [connected SO-101 push example](https://github.com/NexuFed/NexuFL/blob/666f8e4e57d906ccfcbd6531b7613f640114f134/docs/src/content/docs/research/studies.mdx#L164-L182)
 to train from recorded demonstrations instead of collecting PPO rollouts.
 Copy `configs/nexuml_so101_episodes.py` and `configs/nexuml_so101_ppo.py`
 from NexuFL. Ask the coordinator operator for `episode-study.json` with the
