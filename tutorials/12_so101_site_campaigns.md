@@ -45,3 +45,31 @@ to start fresh.
 This simulator example verifies run and restart behavior. The four recorded
 reports each had zero successes in six attempts; the example does not
 qualify a learned policy for deployment.
+
+## Fit a shared subset from private recordings
+
+Use the [connected SO-101 push example](https://docs.nexufed.ai/nexufl/research/studies/#run-the-connected-so-101-push-example)
+to train from recorded demonstrations instead of collecting PPO rollouts.
+Copy `configs/nexuml_so101_episodes.py` and `configs/nexuml_so101_ppo.py`
+from NexuFL. Ask the coordinator operator for `episode-study.json` with the
+approved push BC base, operational profile and shared parameter names.
+Enroll workers `a` and `b` with disjoint push training views. Give `b` the
+held-out simulator evaluation grant for push, pick/place and stack.
+
+```bash
+"$NEXUFL_ENV/bin/nexufl" --endpoint "$NEXUFL_ENDPOINT" \
+  --token-file "$NEXUFL_TOKEN_FILE" run --file nexuml_so101_episodes.py --watch
+```
+
+In Studio, check the assigned and consumed windows for each worker. The
+study requests 16 distinct draws per worker and caps each fit at two
+optimizer steps. After round two, inspect evaluation lineage for the
+accepted shared subset and `b`'s accepted local endpoint. Both use the same
+suite but have distinct candidate identities. The coordinator receives
+the selected tensors and permitted reports; the recordings stay on their
+workers.
+
+The verified run committed two rounds and released resources. Both
+endpoints scored zero successes in three attempts. Only push
+demonstrations were used, so this run verifies the workflow and leaves
+multitask transfer unqualified.
