@@ -17,7 +17,7 @@ from its workspace:
   --token-file "$NEXUFL_TOKEN_FILE" run --file site_study.py --watch
 ```
 
-Enable `OutputPolicy(record_rounds=True)` in the study. Wait for the queue to
+Enable `RemoteExecution(record_rounds=True)` in the study. Wait for the queue to
 settle and confirm resource release. In Studio, open **Participants → Read
 accepted state versions** and note each client's last accepted version.
 The SDK can read the same receipts with `results.state_versions(run_id, round_number)`.
