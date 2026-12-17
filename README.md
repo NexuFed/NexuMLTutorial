@@ -47,7 +47,17 @@ Do not add `library/` itself as a local library root: that imports the same comp
 | 6 | [Custom evaluation](tutorials/05_custom_evaluation.md) | Available |
 | 7 | [Checkpoints and transfer learning](tutorials/06_checkpoints_and_transfer_learning.md) | Available |
 | 8 | [Model export and inference](tutorials/07_model_export_and_inference.md) | Available |
-| 9 | Distributed execution after NexuML exposes a stable backend | Planned |
+| 9 | [Train and watch CartPole locally or on Ray](tutorials/09_cartpole_local_and_ray.md) | Available |
+
+## Physical AI
+
+Start from the NexuML checkout and use the runtime setup in each chapter.
+The first exercise uses only public components. The robot exercises require
+access to the sibling NexuLibrary checkout.
+
+- [Record RGB CartPole episodes, convert to LeRobot and Lance, and fit offline](tutorials/10_episodic_cartpole.md)
+- [Train SO-101 joint reach with PPO, SAC or TD3, verify Arena reports and watch playback](tutorials/13_so101_arena_policy.md)
+- [Capture G1 controller input in simulation and inspect the exported episodes](tutorials/14_g1_controller_capture.md)
 
 ## Coming Up
 
@@ -57,7 +67,7 @@ Do not add `library/` itself as a local library root: that imports the same comp
 - [ ] Reproducible experiments: seeds, configuration capture, dataset identity, dependency versions, and GPU nondeterminism.
 - [ ] Troubleshooting and a CPU-first smoke test: tensor keys/shapes, missing backends, CUDA/DALI setup, and checkpoint compatibility.
 - [ ] Regression or multilabel classification beyond single-label classification.
-- [ ] Distributed training once a stable NexuML backend is available.
+- [ ] Multi-worker distributed training with Ray Train.
 - [ ] Inference service deployment once a supported serving workflow is established.
 
 ## Quick Commands
