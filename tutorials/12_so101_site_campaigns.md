@@ -17,8 +17,10 @@ from its workspace:
   --token-file "$NEXUFL_TOKEN_FILE" run --file site_study.py --watch
 ```
 
-Wait for the queue to settle and confirm resource release. In the recorded
-rounds, note each client's last accepted `workload.state_version.accepted`.
+Enable `OutputPolicy(record_rounds=True)` in the study. Wait for the queue to
+settle and confirm resource release. In Studio, open **Participants → Read
+accepted state versions** and note each client's last accepted version.
+The SDK can read the same receipts with `results.state_versions(run_id, round_number)`.
 Keep the original worker stores, then restart the workers and submit a new
 study with the same keys and those exact `expected_version` values. If a
 client skipped the final round, use its version from its last participating
