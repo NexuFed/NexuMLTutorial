@@ -16,7 +16,7 @@ launch settings.
 cd "$NEXUML_ROOT"
 export NEXUML_EPISODE_ROOT="$PWD/runs/cartpole-episodes"
 export NEXUML_LOGS_ROOT="$NEXUML_EPISODE_ROOT/logs"
-python3 scripts/sync_physical_ai.py "$PWD/.venv"
+uv run --no-project --python 3.12 scripts/sync_physical_ai.py "$PWD/.venv"
 export PYTHON="$PWD/.venv/bin/python"
 ```
 

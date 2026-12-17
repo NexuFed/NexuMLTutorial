@@ -13,9 +13,12 @@ export NEXUML_DATA_ROOT=$(pwd)/data
 export NEXUML_LOGS_ROOT=$(pwd)
 ```
 
-Audio examples require native DALI (`nexuml[dali]`) and a compatible NVIDIA driver/CUDA runtime. Check loader registration:
+Audio examples require the `advanced` extra (which selects NexuML's `classic`
+profile with native DALI) and a compatible NVIDIA driver/CUDA runtime. Check
+loader registration:
 
 ```bash
+uv pip install --python .venv/bin/python -e '.[advanced]'
 nexuml backend list data-loader
 ```
 

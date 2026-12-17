@@ -15,9 +15,9 @@ Run the following blocks in order in the same shell.
 
 ```bash
 cd "$NEXUML_ROOT"
-python3 scripts/sync_physical_ai.py "$PWD/.venv" --dev
+uv run --no-project --python 3.12 scripts/sync_physical_ai.py "$PWD/.venv" --dev
 PYTHON="$PWD/.venv/bin/python"
-uv pip install --python "$PYTHON" --no-deps -e "$NEXULIBRARY"
+uv pip install --python "$PYTHON" --no-deps "$NEXULIBRARY"
 NEXUML_RUN_SIMULATOR_TESTS=1 bash scripts/physical_ai_video.sh "$PWD/.venv" \
   -m pytest -q "$NEXULIBRARY/tests/robotics/integration/test_simulated_controllers.py" -k g1
 ```
