@@ -4,7 +4,7 @@ The installed `cifar10-groupnorm-resnet` scenario owns the model, transforms,
 Adam optimizer, and loss. A NexuFL study chooses the clients, their sample
 views, the step budget, and how to average the returned weights.
 
-Install the [NexuLibrary matched CIFAR scenario](https://github.com/NexuFed/NexuLibrary/tree/7e24b4529399000bff3756e27dd4b9ce08d3375d/configs/cifar)
+Install the [NexuLibrary matched CIFAR scenario](https://github.com/NexuFed/NexuLibrary/tree/b561c505cae1db0d56f1289a5f2cb4875ed65078/configs/cifar)
 in both environments and make the official CIFAR files available under the
 scenario's `NEXUML_DATA_ROOT`. The scenario declares the fixed train,
 validation, and test splits.
