@@ -46,9 +46,19 @@ This simulator example verifies run and restart behavior. The four recorded
 reports each had zero successes in six attempts; the example does not
 qualify a learned policy for deployment.
 
+## Collect fresh rollouts across three clients
+
+The [mixed PPO study](https://github.com/NexuFed/NexuFL/blob/e3d223e56c2377ca661e9da4a294411cd0d0621e/configs/nexuml_so101_ppo_mixed.py)
+rotates the primary goal across clients `a`, `b`, and `c`. Follow the
+[operator setup and run instructions](https://github.com/NexuFed/NexuFL/blob/e3d223e56c2377ca661e9da4a294411cd0d0621e/docs/src/content/docs/research/studies.mdx)
+for the approved actor and task grants. The Local example runs three logical
+clients on one Isaac GPU. Check the two accepted rounds for 2,560 fresh
+transitions per client per round and the held-out report for each accepted
+actor.
+
 ## Fit a shared subset from private recordings
 
-Use the [connected SO-101 push example](https://github.com/NexuFed/NexuFL/blob/666f8e4e57d906ccfcbd6531b7613f640114f134/docs/src/content/docs/research/studies.mdx#L164-L182)
+Use the [connected SO-101 push example](https://github.com/NexuFed/NexuFL/blob/e3d223e56c2377ca661e9da4a294411cd0d0621e/docs/src/content/docs/research/studies.mdx)
 to train from recorded demonstrations instead of collecting PPO rollouts.
 Copy `configs/nexuml_so101_episodes.py` and `configs/nexuml_so101_ppo.py`
 from NexuFL. Ask the coordinator operator for `episode-study.json` with the

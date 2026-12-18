@@ -24,7 +24,7 @@ tensors and lets you compare the same ordered rows. Adam retains optimizer histo
 an uninterrupted central run; the first native FedAvg profile resets it for
 each client fit.
 
-## 2. Run one federated round
+## 2. Run two federated rounds
 
 Use the NexuFL server with its native learner environment and
 the same NexuLibrary scenario. The server operator approves that installed
@@ -36,15 +36,16 @@ export NEXUFL_NATIVE_SCENARIOS='["cifar10-groupnorm-resnet"]'
 "$NEXUFL_ENV/bin/nexufl" run --file "$NEXUFL_ROOT/configs/nexuml_native_fedavg.py" --watch
 ```
 
-The study names the scenario and uses its declared data. NexuFL derives the
-initial weights and ordered split metadata when you submit it. Two simulated
-clients split the 45,000 training rows. The example makes 129 rows available
-per client for one local epoch, which takes three optimizer steps.
-The server weights their contributions by the visible rows and reports the
-accepted global model's loss on all 5,000 validation rows. This small CPU run
-checks the workflow; it does not measure trained CIFAR accuracy.
+The study names the scenario and uses its declared data. Two simulated clients
+receive ordered views from the 45,000 training rows. The example makes 129
+rows available per client and uses batches of 32 for one local epoch per round.
+The server weights their contributions by eligible rows and reports the
+accepted global model's loss on all 5,000 validation rows.
 
 To compare learners, have the operator approve the matching prepared export
 and common initial weights. Change only `Scenario.backend` to `"pytorch"` in
 the same study (or change **Local learner** in Studio), then submit it again.
 Compare client sample counts, optimizer steps and accepted validation loss.
+Repeat the pair with `DistributionRef(id="dirichlet", parameters={"alpha": 0.5,
+"seed": 42})` for label-skewed clients. Within each pair, leave the same base,
+assignments, budget, seed and held-out data in place.
