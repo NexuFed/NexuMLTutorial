@@ -4,11 +4,11 @@ This simulation-only exercise trains a five-joint arm to hold randomly
 sampled targets. The actor sees joint positions, velocities and the target.
 No demonstrations are required.
 
-The recipes are in the private sibling NexuLibrary checkout. Follow its
-[robotics quickstart and workflow matrix](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/README.md)
-to install from the shared lock and execute the PPO commands. The quickstart
-also covers the asset, CUDA, remote-worker and logging prerequisites. Without
-private access, follow the [standalone RGB CartPole example](10_episodic_cartpole.md).
+The recipes are in the private sibling NexuLibrary checkout. For a first
+local run, follow the [workstation walkthrough](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/WORKSTATION.md).
+For the checkpoint exercise below and for remote workers, use the
+[robotics quickstart and workflow matrix](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/README.md).
+Without private access, follow the [standalone RGB CartPole example](10_episodic_cartpole.md).
 
 ## What to check
 
