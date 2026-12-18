@@ -50,7 +50,7 @@ qualify a learned policy for deployment.
 
 The [mixed PPO study](https://github.com/NexuFed/NexuFL/blob/e3d223e56c2377ca661e9da4a294411cd0d0621e/configs/nexuml_so101_ppo_mixed.py)
 rotates the primary goal across clients `a`, `b`, and `c`. Follow the
-[operator setup and run instructions](https://github.com/NexuFed/NexuFL/blob/e3d223e56c2377ca661e9da4a294411cd0d0621e/docs/src/content/docs/research/studies.mdx)
+[operator setup and run instructions](https://github.com/NexuFed/NexuFL/blob/e3d223e56c2377ca661e9da4a294411cd0d0621e/docs/src/content/docs/research/model-data.mdx#queue-a-simulated-actor-study)
 for the approved actor and task grants. The Local example runs three logical
 clients on one Isaac GPU. Check the two accepted rounds for 2,560 fresh
 transitions per client per round and the held-out report for each accepted
@@ -58,7 +58,7 @@ actor.
 
 ## Fit a shared subset from private recordings
 
-Use the [connected SO-101 push example](https://github.com/NexuFed/NexuFL/blob/e3d223e56c2377ca661e9da4a294411cd0d0621e/docs/src/content/docs/research/studies.mdx)
+Use the [connected SO-101 push example](https://github.com/NexuFed/NexuFL/blob/e3d223e56c2377ca661e9da4a294411cd0d0621e/docs/src/content/docs/research/studies.mdx#run-the-connected-so-101-push-example)
 to train from recorded demonstrations instead of collecting PPO rollouts.
 Copy `configs/nexuml_so101_episodes.py` and `configs/nexuml_so101_ppo.py`
 from NexuFL. Ask the coordinator operator for `episode-study.json` with the
