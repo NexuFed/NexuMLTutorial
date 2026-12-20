@@ -36,7 +36,7 @@ in the continuous-goal environment, then score it on three independent Arena
 development starts:
 
 ```bash
-nexuml play "$POLICY" --viewer viser --real-time --seed 91 --episodes 3
+nexuml play "$POLICY" --viewer viser --real-time --device cuda:0 --seed 91 --episodes 3
 nexuml evaluate "$POLICY" --scenario-file "$TASK/evaluation.py" \
   --param suite=development --run-dir "$RUN" --device cuda:0
 ```
