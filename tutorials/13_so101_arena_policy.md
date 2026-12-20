@@ -6,38 +6,43 @@ No demonstrations are required.
 
 The recipes are in the private sibling NexuLibrary checkout. For a first
 local run, follow the [workstation walkthrough](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/WORKSTATION.md).
-For the checkpoint exercise below and for remote workers, use the
-[robotics quickstart and workflow matrix](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/README.md).
+Use the [shared locked setup](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/EXPERIMENTS.md#set-up-once)
+in the same shell for this exercise. Remote workers use the
+[private forwarding instructions](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/README.md#remote-viewing-and-results).
 Without private access, follow the [standalone RGB CartPole example](10_episodic_cartpole.md).
 
 For manipulation instead of joint reach, start with the
 [SO-101 object push walkthrough](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/EXPERIMENTS.md#so-101-object-push).
-It uses the same environment and CLI, with a recording step for camera ACT.
+It uses the same runtime and CLI, with a manipulation scene and a recording
+step for camera ACT.
 
 ## What to check
 
-1. Run the checked-in `so101/joint_reach/continuous.py` with `--run-dir "$RUN"`
-   and `-O training.total_frames=32768`. Record the printed checkpoint path
-   and optimizer step count. Resume the named run with
-   `nexuml train --resume "$RUN" -O training.total_frames=262144`.
-   Use the new package path printed by the resumed fit. Resume restores
-   training state and preserves the earlier policy.
-2. Play the exported package with Viser and `--real-time` at development
-   seed 91. Keep the continuous-goal playback environment from training.
-   Watch several complete resets, then stop playback. If the worker is
-   remote, forward the port from that pod through your private API access.
-3. Use a separate `nexuml evaluate` invocation on the same package and
-   the checked-in `so101/joint_reach/evaluation.py`. It selects the three
-   Arena development starts. Set `POLICY` to the package directory printed
-   by the fit you want to score and `NEXULIBRARY` to the private checkout:
+Train a bounded PPO smoke, then extend the named run. `R` and `RUNS` come
+from the shared setup:
 
-   ```bash
-   EVAL="$NEXULIBRARY/configs/robotics/so101/joint_reach/evaluation.py"
-   nexuml evaluate "$POLICY" --scenario-file "$EVAL" --run-dir "$RUN" --device cuda:0
-   ```
+```bash
+RUN="$(mktemp -d "$RUNS/so101-reach.XXXXXX")/fit"
+TASK="$R/so101/joint_reach"
 
-   Check the episode count and measured successes in the independent
-   report. Playback and scoring use separate processes and starts.
+nexuml train --scenario-file "$TASK/continuous.py" --run-dir "$RUN" \
+  -O training.total_frames=1024
+nexuml train --resume "$RUN" -O training.total_frames=2048
+```
+
+Set `POLICY` to the package directory printed by the fit you want to inspect.
+Resume preserves the first package at `$RUN/policy`. Play the chosen package
+in the continuous-goal environment, then score it on three independent Arena
+development starts:
+
+```bash
+nexuml play "$POLICY" --viewer viser --real-time --seed 91 --episodes 3
+nexuml evaluate "$POLICY" --scenario-file "$TASK/evaluation.py" \
+  --param suite=development --run-dir "$RUN" --device cuda:0
+```
+
+Check the reported episode count and measured successes. These budgets check
+the software lifecycle; refer to D9 for learned qualification.
 
 For SAC or TD3, use the same recipe with `--param algorithm=sac` or
 `--param algorithm=td3`, plus `--param reward_scale=3000`. The
