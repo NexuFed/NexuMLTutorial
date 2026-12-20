@@ -19,8 +19,8 @@ RUN=$(mktemp -d "$PWD/runs/cartpole.XXXXXX")
 export NEXUML_LOGS_ROOT="$RUN/logs"
 uv run --no-project --python 3.12 scripts/sync_physical_ai.py "$PWD/.venv"
 export PYTHON="$PWD/.venv/bin/python"
-RECIPE="$RUN/fit.py"
-sed "s|runs/cartpole-episodes|$RUN|" "$TUTORIAL_ROOT/examples/cartpole_imitation.py" > "$RECIPE"
+RECIPE="$TUTORIAL_ROOT/examples/cartpole_imitation.py"
+RECIPE_ARGS=(--scenario-file "$RECIPE" --param "run_root=$RUN")
 ```
 
 ## 1. Collect and convert
@@ -51,7 +51,8 @@ for name in ("lerobot", "lerobot_lance"):
         delta_timestamps={"action": (0.0, 1 / 60)},
     )
     train = source.build()
-    _, targets = train[15]
+    last = train.meta.index[train.meta["episode_index"] == 0][-1]
+    _, targets = train[last]
     print(name, len(train), targets["action"].shape, targets["action_is_pad"].tolist())
 PY
 ```
@@ -67,7 +68,7 @@ with `bash scripts/physical_ai_video.sh "$PWD/.venv" - "$RUN"` in place of
 ## 2. Fit and export
 
 ```bash
-"$PYTHON" -m nexuml train --scenario-file "$RECIPE"
+"$PYTHON" -m nexuml train "${RECIPE_ARGS[@]}"
 POLICY="$RUN/policy"
 ```
 
@@ -81,25 +82,25 @@ path printed by training. Use a new export directory. The epoch limit is the
 total, including the two completed epochs.
 
 ```bash
-"$PYTHON" -m nexuml train --scenario-file "$RECIPE" \
+"$PYTHON" -m nexuml train "${RECIPE_ARGS[@]}" \
   --trainer-checkpoint "$CHECKPOINT" -O training.max_epochs=3 \
   -O "exports=[{\"output\":\"$RUN/resumed-policy\"}]"
 POLICY="$RUN/resumed-policy"
 ```
 
-With 64 training frames and batches of eight, the optimizer advances from
-step 16 to 24. Use `resumed-policy/` for the following commands.
+With four full 16-frame training episodes and batches of eight, the optimizer
+advances from step 16 to 24. Early terminations can shorten episodes. Use
+`resumed-policy/` for the following commands.
 
-On Ray, create the recording on a path visible to the workers and set that
-absolute `run_root` in the recipe you submit. The worker must be able to write
-to that path. Use this in place of the local training command, with the
+On Ray, set `RUN` to an absolute path visible and writable to the workers
+before recording. Use this in place of the local training command, with the
 `RAY_JOBS_URL` set to the HTTPS dashboard URL. The job syncs the workspace
 lock into a per-run environment. The offline fit does not load Isaac.
 The worker needs Git and access to Arena and AutoData, including submodules.
 
 ```bash
 env -u RAY_ADDRESS -u RAY_API_SERVER_ADDRESS "$PYTHON" -m nexuml train \
-  --scenario-file "$RECIPE" \
+  "${RECIPE_ARGS[@]}" \
   --execution-profile configs/execution/ray.yaml \
   -O "execution.address=${RAY_JOBS_URL:?Set the Ray Jobs dashboard URL}" \
   -O "execution.runtime_env.env_vars.NEXUML_LOGS_ROOT=$NEXUML_LOGS_ROOT" \
@@ -131,23 +132,23 @@ the scored run. These short episodes can finish before you connect.
 For a longer unscored session, run playback separately:
 
 ```bash
-"$PYTHON" -m nexuml play "$POLICY" --scenario-file "$RECIPE" \
+"$PYTHON" -m nexuml play "$POLICY" "${RECIPE_ARGS[@]}" \
   --device cuda:0 --viewer viser --steps 3600 --seed 11000 --real-time
 ```
 
 Playback reuses loopback port 18371 after evaluation exits. If it is busy,
-choose a free `ViserSpec` port in the copied recipe before playback.
+choose a free `ViserSpec` port in the recipe before playback.
 Open the address printed by Viser in a WebGL-capable browser.
 For remote playback, forward that port over your existing private connection
 while the process runs. For headless checkpoint playback, use:
 
 ```bash
 "$PYTHON" -m nexuml play --trainer-checkpoint "$CHECKPOINT" \
-  --scenario-file "$RECIPE" \
+  "${RECIPE_ARGS[@]}" \
   --device cuda:0 --steps 32 --seed 11000
 ```
 
-Use the step-24 checkpoint path to play the resumed model. `--record` needs
+Use the resumed run's printed checkpoint path to play its model. `--record` needs
 headless single-environment Kit PhysX playback and is unavailable here.
 
 To adapt the example, see [Write a library component](08_write_a_library_component.md).

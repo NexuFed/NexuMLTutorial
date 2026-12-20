@@ -27,10 +27,17 @@ It uses the same environment and CLI, with a recording step for camera ACT.
    Watch several complete resets, then stop playback. If the worker is
    remote, forward the port from that pod through your private API access.
 3. Use a separate `nexuml evaluate` invocation on the same package and
-   the checked-in `so101/joint_reach/evaluation.py` and `--run-dir "$RUN"`. It selects the three
-   Arena development starts. Check the episode count and measured
-   successes using the independent episode report.
-   Playback and scoring use separate processes and starts.
+   the checked-in `so101/joint_reach/evaluation.py`. It selects the three
+   Arena development starts. Set `POLICY` to the package directory printed
+   by the fit you want to score and `NEXULIBRARY` to the private checkout:
+
+   ```bash
+   EVAL="$NEXULIBRARY/configs/robotics/so101/joint_reach/evaluation.py"
+   nexuml evaluate "$POLICY" --scenario-file "$EVAL" --run-dir "$RUN" --device cuda:0
+   ```
+
+   Check the episode count and measured successes in the independent
+   report. Playback and scoring use separate processes and starts.
 
 For SAC or TD3, use the same recipe with `--param algorithm=sac` or
 `--param algorithm=td3`, plus `--param reward_scale=3000`. The
