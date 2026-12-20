@@ -29,7 +29,7 @@ It uses the same environment and CLI, with a recording step for camera ACT.
 3. Use a separate `nexuml evaluate` invocation on the same package and
    the checked-in `so101/joint_reach/evaluation.py` and `--run-dir "$RUN"`. It selects the three
    Arena development starts. Check the episode count and measured
-   successes. Add `--watch 8081` to repeat the same score read-only.
+   successes using the independent episode report.
    Playback and scoring use separate processes and starts.
 
 For SAC or TD3, use the same recipe with `--param algorithm=sac` or
