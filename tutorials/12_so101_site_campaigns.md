@@ -9,8 +9,11 @@ suite. No demonstration dataset is required.
 
 Copy `configs/nexuml_so101_site.py` and `configs/nexuml_so101_ppo.py` from the
 NexuFL checkout into your workspace. Follow the
-[actor study guide at the verified NexuFL revision](https://github.com/NexuFed/NexuFL/blob/666f8e4e57d906ccfcbd6531b7613f640114f134/docs/src/content/docs/research/model-data.mdx#L59-L93)
+[actor study guide at the verified NexuFL revision](https://github.com/NexuFed/NexuFL/blob/c4993723d90f464ed2de3fe7c4d148f4b4620006/docs/src/content/docs/research/model-data.mdx#queue-a-simulated-actor-study)
 to put the approved model, profile and namespace references in `site-study.json`.
+On a worker configured for continuation, `nexufl-client --prepare-site`
+emits the acquisition program in `info.pb` alongside `fit.pb`. Use those
+manifests for the coordinator approval; keep `site.json` on the worker.
 Use `expected_version: "initial"` for each fresh namespace. Submit from that
 workspace:
 
@@ -83,3 +86,8 @@ The verified run committed two rounds and released resources. Both
 endpoints scored zero successes in three attempts. Only push
 demonstrations were used, so this run verifies the workflow and leaves
 multitask transfer unqualified.
+
+The [offline study guide](https://github.com/NexuFed/NexuFL/blob/c4993723d90f464ed2de3fe7c4d148f4b4620006/docs/src/content/docs/research/studies.mdx#fit-a-subset-on-offline-demonstrations)
+also describes opt-in private episode continuation. An installed CPU ACT
+reference resumed from its settled SITE version after worker restart.
+Optimizer state and private parameters stayed on the worker.
