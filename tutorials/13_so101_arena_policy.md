@@ -10,12 +10,16 @@ For the checkpoint exercise below and for remote workers, use the
 [robotics quickstart and workflow matrix](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/README.md).
 Without private access, follow the [standalone RGB CartPole example](10_episodic_cartpole.md).
 
+For manipulation instead of joint reach, start with the
+[SO-101 object push walkthrough](https://github.com/NexuFed/NexuLibrary/blob/cleanup/nex-212-library-configs/configs/robotics/EXPERIMENTS.md#so-101-object-push).
+It uses the same environment and CLI, with a recording step for camera ACT.
+
 ## What to check
 
 1. Run the checked-in `so101/joint_reach/continuous.py` with `--run-dir "$RUN"`
    and `-O training.total_frames=32768`. Record the printed checkpoint path
-   and optimizer step count. Resume with
-   `nexuml train --trainer-checkpoint "$CHECKPOINT" -O training.total_frames=262144`.
+   and optimizer step count. Resume the named run with
+   `nexuml train --resume "$RUN" -O training.total_frames=262144`.
    Use the new package path printed by the resumed fit. Resume restores
    training state and preserves the earlier policy.
 2. Play the exported package with Viser and `--real-time` at development
